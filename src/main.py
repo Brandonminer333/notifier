@@ -1,8 +1,8 @@
 # src/main.py
 from dotenv import load_dotenv
 
-from discord_notifier import send_discord_message
-from weather_notifier import (
+from src.discord_notifier import send_discord_message
+from src.weather_notifier import (
     build_weather_message,
     fetch_weather_data,
     load_weather_api_config,
