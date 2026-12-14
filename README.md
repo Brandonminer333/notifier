@@ -25,5 +25,5 @@ pytest
 
 ## Notes
 
-- GitHub cron runs in UTC, so the workflow is scheduled at both 14:00 and 15:00 UTC. A gate step lets only the one that matches 7 AM Pacific (with the current daylight saving setting) run.
+- GitHub cron runs in UTC, so the workflow is scheduled at both 13:53 and 14:53 UTC (a few minutes early, off the top of the hour, to absorb GitHub's scheduling delays). A gate step lets only the one that matches 7 AM Pacific (with the current daylight saving setting) run.
 - Scheduled runs can be a few minutes late. GitHub also disables schedules on public repos after 60 days with no activity; re-enable it from the Actions tab.
