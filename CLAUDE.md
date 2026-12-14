@@ -33,4 +33,4 @@ Tests live in `testing/` (the empty `tests/` dir is untracked and unused). They 
 
 ## Scheduling (`.github/workflows/weather.yml`)
 
-GitHub cron is UTC-only, so the workflow is scheduled at both 13:53 and 14:53 UTC (a few minutes early, off the top of the hour, to absorb GitHub's scheduling delays). A gate step compares `github.event.schedule` with the current `America/Los_Angeles` offset and lets only the run that lands on 7 AM local proceed. Manual `workflow_dispatch` runs skip the gate. Secrets `WEATHERAPI_API_KEY` and `DISCORD_WEBHOOK_URL` must be set as repo Actions secrets.
+A single cron runs at 14:53 UTC (6:53 AM PST). GitHub cron is UTC-only and doesn't follow DST, so during PDT the run lands at 7:53 AM local. It's scheduled off the top of the hour to absorb GitHub's scheduling delays. `workflow_dispatch` allows manual runs. Secrets `WEATHERAPI_API_KEY` and `DISCORD_WEBHOOK_URL` must be set as repo Actions secrets.
