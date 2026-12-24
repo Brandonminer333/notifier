@@ -2,8 +2,9 @@ name: Morning weather
 
 on:
   schedule:
-    # 6:53 AM PST (UTC-8). GitHub cron is UTC-only and ignores DST.
-    - cron: "53 14 * * *"
+    # 12:07 AM PST (UTC-8), i.e. 1:07 AM during PDT. GitHub cron is UTC-only and
+    # ignores DST. Kept after midnight so a run never lands on the previous local day.
+    - cron: "7 8 * * *"
   workflow_dispatch:
 
 jobs:

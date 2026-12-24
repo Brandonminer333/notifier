@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A small Python job that posts a daily 7:00 AM Pacific Oakland weather summary (current temp/rain chance plus the 5 PM forecast, with an umbrella hint) to a Discord webhook. It runs on GitHub Actions; there is no server or long-running process.
+A small Python job that posts a daily just-after-midnight Pacific Oakland weather summary (the predicted 8:30 AM temperature and chance of rain, the 5 PM chance of rain, and an umbrella hint) to a Discord webhook. It runs on GitHub Actions; there is no server or long-running process.
 
 ## Commands
 
@@ -23,7 +23,7 @@ gh workflow run weather.yml                          # trigger the Actions job m
 ## Architecture
 
 - `src/main.py` is the entry point: load config → fetch → build message → send. On any exception it posts a `⚠️ weather notifier failed` message to Discord (with the API key scrubbed, since `requests` errors include the query URL) and then re-raises so the Actions run fails.
-- `src/weather_notifier.py` holds the WeatherAPI (`forecast.json`) client plus pure functions that turn the JSON into the message text. The "now" values come from the forecast hour closest to `location.localtime`; the evening line is the `17:00` hour. The umbrella hint fires when the 5 PM chance of rain is at least `UMBRELLA_THRESHOLD` (40%) or the condition text contains "rain".
+- `src/weather_notifier.py` holds the WeatherAPI (`forecast.json`) client plus pure functions that turn the JSON into the message text. WeatherAPI is hourly, so 8:30 AM is estimated from the `08:00` and `09:00` hours (average temp, higher chance of rain); the evening line is the `17:00` hour. The umbrella hint fires when either chance of rain is at least `UMBRELLA_THRESHOLD` (40%) or the 8:00, 9:00 or 17:00 condition text contains "rain".
 - `src/discord_notifier.py` is a single `send_discord_message` that POSTs `{"content": ...}` to the webhook.
 - Imports are package-qualified (`from src.x import ...`), so the code must be run as a module from the repo root (`python -m src.main`), not as `python src/main.py`.
 
@@ -33,4 +33,4 @@ Tests live in `testing/` (the empty `tests/` dir is untracked and unused). They 
 
 ## Scheduling (`.github/workflows/weather.yml`)
 
-A single cron runs at 14:53 UTC (6:53 AM PST). GitHub cron is UTC-only and doesn't follow DST, so during PDT the run lands at 7:53 AM local. It's scheduled off the top of the hour to absorb GitHub's scheduling delays. `workflow_dispatch` allows manual runs. Secrets `WEATHERAPI_API_KEY` and `DISCORD_WEBHOOK_URL` must be set as repo Actions secrets.
+A single cron runs at 08:07 UTC (12:07 AM PST, 1:07 AM PDT). GitHub cron is UTC-only and doesn't follow DST. It must stay after local midnight so the run uses the right day's forecast. GitHub often starts scheduled runs hours late; since the message is a forecast for the day, that only matters if a run slips past 8:30 AM. `workflow_dispatch` allows manual runs. Secrets `WEATHERAPI_API_KEY` and `DISCORD_WEBHOOK_URL` must be set as repo Actions secrets.
