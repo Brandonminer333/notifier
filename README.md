@@ -1,6 +1,6 @@
 # notifier
 
-Sends a daily 7:00 AM (Pacific) Oakland weather update to Discord. The message has the current temperature and chance of rain, plus the 5 PM forecast. It runs on GitHub Actions (`.github/workflows/weather.yml`).
+Sends a daily Oakland weather forecast to Discord just after midnight (Pacific). The message has the predicted 8:30 AM temperature and chance of rain, the 5 PM chance of rain, and a ☔ reminder when rain looks likely. It runs on GitHub Actions (`.github/workflows/weather.yml`).
 
 ## Setup
 
@@ -25,5 +25,8 @@ pytest
 
 ## Notes
 
-- GitHub cron runs in UTC, so the workflow is scheduled at both 13:53 and 14:53 UTC (a few minutes early, off the top of the hour, to absorb GitHub's scheduling delays). A gate step lets only the one that matches 7 AM Pacific (with the current daylight saving setting) run.
-- Scheduled runs can be a few minutes late. GitHub also disables schedules on public repos after 60 days with no activity; re-enable it from the Actions tab.
+- The workflow is scheduled for 08:07 UTC, which is 12:07 AM PST (1:07 AM PDT; GitHub cron runs in UTC and ignores daylight saving). It must run after local midnight so it picks up the right day's forecast.
+- WeatherAPI forecasts whole hours, so 8:30 AM is estimated from 8:00 and 9:00: the average temperature and the higher chance of rain.
+- The umbrella reminder appears when either chance of rain is 40% or more, or when the 8:00, 9:00 or 5 PM forecast mentions rain.
+- GitHub often starts scheduled runs several hours late. Because the message is a forecast for the day, that only matters if a run slips past 8:30 AM.
+- GitHub disables schedules on public repos after 60 days with no activity; re-enable it from the Actions tab.
